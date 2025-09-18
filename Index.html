@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nannu, Please Calm Down</title>
+<style>
+  :root{
+    --bg1:#0b0820;
+    --bg2:#1a0f3b;
+    --bg3:#2d1159;
+    --pink:#ff5ea8;
+    --rose:#ff7bbf;
+    --hot:#ff2e88;
+    --vio:#8f5cff;
+    --cyan:#39e1ff;
+    --glow: 0 0 18px rgba(255, 126, 195, .55), 0 0 40px rgba(143, 92, 255, .35);
+  }
+
+  *{box-sizing:border-box}
+
+  html,body{
+    height:100%;
+    margin:0;
+    color:#fff;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: radial-gradient(1200px 800px at 20% 10%, #1a1442 0%, transparent 55%),
+                radial-gradient(900px 700px at 80% 80%, #2a0f4b 0%, transparent 60%),
+                linear-gradient(130deg, var(--bg1), var(--bg2) 40%, var(--bg3) 100%);
+    overflow:hidden;
+  }
+
+  /* Animated background sheen */
+  body::before{
+    content:"";
+    position:fixed; inset:-20vmax;
+    background: conic-gradient(from 0deg, rgba(255,255,255,.05), rgba(255,255,255,0), rgba(255,255,255,.05));
+    filter: blur(40px);
+    animation: spinSheen 25s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes spinSheen { to{ transform: rotate(360deg); } }
+
+  .scene{
+    position:relative;
+    height:100%;
+    perspective: 1200px; /* 3D perspective */
+    perspective-origin: 50% 40%;
+    overflow:hidden;
+  }
+
+  /* Floating sparkles */
+  .sparkle{
+    position:fixed; inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(3px 3px at 15% 30%, rgba(255,255,255,.8), transparent 60%),
+      radial-gradient(2px 2px at 70% 20%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(2px 2px at 25% 80%, rgba(255,255,255,.7), transparent 60%),
+      radial-gradient(3px 3px at 85% 70%, rgba(255,255,255,.75), transparent 60%);
+    animation: twinkle 6s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle{
+    0%{ opacity:.55; filter:hue-rotate(0deg) brightness(1); }
+    100%{ opacity:.95; filter:hue-rotate(25deg) brightness(1.25); }
+  }
+
+  /* Center card with glassmorphism and 3D tilt */
+  .center-wrap{
+    position:absolute; inset:0; display:grid; place-items:center;
+  }
+  .card{
+    width:min(860px, 92vw);
+    padding:28px 26px 26px;
+    border-radius:22px;
+    background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.06));
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 20px 60px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.05);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transform-style: preserve-3d;
+    transition: transform .18s ease;
+  }
+
+  .title{
+    margin:6px 10px 2px;
+    line-height:1.15;
+    font-size: clamp(30px, 6vw, 56px);
+    letter-spacing:.5px;
+    font-weight:800;
+    background: linear-gradient(90deg, #ffffff 0%, #ffe0f4 40%, #ffffff 60%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow:
+      0 1px 0 rgba(255,255,255,.25),
+      0 0 25px rgba(255, 94, 168, .25),
+      0 0 55px rgba(143, 92, 255, .2);
+    animation: shine 6s ease-in-out infinite;
+    transform: translateZ(40px);
+  }
+  @keyframes shine{
+    0%{ filter: drop-shadow(0 0 0 rgba(255,126,195,.0)); }
+    50%{ filter: drop-shadow(0 0 16px rgba(255,126,195,.45)); }
+    100%{ filter: drop-shadow(0 0 0 rgba(255,126,195,.0)); }
+  }
+
+  .subtitle{
+    margin:10px 12px 14px;
+    font-size: clamp(16px, 3.2vw, 22px);
+    color:#fbeaff;
+    opacity:.95;
+    transform: translateZ(28px);
+    text-shadow: var(--glow);
+  }
+
+  .lines{
+    display:grid; gap:10px;
+    margin: 18px 12px 8px;
+    transform: translateZ(22px);
+  }
+  .line{
+    font-size: clamp(15px, 3.2vw, 20px);
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(255, 46, 136, .22), rgba(143, 92, 255, .18));
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+    display:inline-flex; align-items:center; gap:10px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .line .badge{
+    width:26px; height:26px; border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, #fff, #ffd2ea 45%, #ff89c0 60%, transparent 62%) padding-box,
+                conic-gradient(from 0deg, #ff2e88, #8f5cff, #39e1ff, #ff7bbf, #ff2e88) border-box;
+    border:2px solid transparent;
+    box-shadow: var(--glow);
+    transform: translateZ(14px);
+  }
+
+  /* Rotating 3D heart ring */
+  .ring3d{
+    position:absolute; left:50%; top:50%;
+    width:560px; height:560px;
+    transform: translate(-50%, -50%) translateZ(-80px);
+    transform-style: preserve-3d;
+    pointer-events:none;
+    opacity:.8;
+  }
+  .ring-inner{
+    position:absolute; inset:0;
+    transform-style: preserve-3d;
+    animation: spinRing 20s linear infinite;
+  }
+  @keyframes spinRing { to{ transform: rotateY(360deg); } }
+  .orb-heart{
+    position:absolute; left:50%; top:50%;
+    width:28px; height:28px;
+    transform-style: preserve-3d;
+    filter: drop-shadow(0 6px 14px rgba(255, 71, 156, .45));
+  }
+  .orb-heart::before{
+    content:"❤";
+    display:block; font-size:26px; line-height:28px; text-align:center;
+    color: #ff85cc;
+    animation: glowPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes glowPulse{
+    0%,100%{ filter: drop-shadow(0 0 0 rgba(255,126,195,.4)); transform: translateZ(0) scale(1); }
+    50%{ filter: drop-shadow(0 0 18px rgba(255,126,195,.75)); transform: translateZ(24px) scale(1.1); }
+  }
+
+  /* Flip message cards */
+  .flip-grid{
+    display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px;
+    margin: 18px 10px 6px;
+    transform: translateZ(18px);
+  }
+  @media (max-width: 760px){
+    .flip-grid{ grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 460px){
+    .flip-grid{ grid-template-columns: 1fr; }
+  }
+  .flip{
+    perspective: 900px;
+  }
+  .flip-inner{
+    position:relative; border-radius:16px; overflow:hidden;
+    transform-style: preserve-3d;
+    transition: transform .8s cubic-bezier(.2,.7,.2,1);
+    border:1px solid rgba(255,255,255,.2);
+    background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+  }
+  .flip:hover .flip-inner,
+  .flip.is-flipped .flip-inner{
+    transform: rotateY(180deg);
+  }
+  .face{
+    position:absolute; inset:0; padding:14px;
+    backface-visibility: hidden;
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    font-weight:600; letter-spacing:.3px;
+  }
+  .front{
+    color:#ffe9f7;
+    text-shadow: var(--glow);
+  }
+  .back{
+    transform: rotateY(180deg);
+    background: radial-gradient(800px 400px at 50% 0%, rgba(255, 126, 195, .22), transparent 60%),
+                radial-gradient(800px 400px at 50% 100%, rgba(143, 92, 255, .18), transparent 60%);
+    color:#ffffff;
+  }
+
+  /* Floating hearts (upward) */
+  .float-layer{
+    position:fixed; inset:0; pointer-events:none; overflow:hidden;
+  }
+  .float-heart{
+    position:absolute;
+    width:18px; height:18px;
+    transform: translate3d(0,0,0) rotate(0deg);
+    animation: floatUp linear forwards;
+    filter: drop-shadow(0 6px 10px rgba(255, 0, 102, .35));
+  }
+  .float-heart::before{
+    content:"";
+    position:absolute; left:50%; top:50%;
+    width:16px; height:16px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: radial-gradient(circle at 30% 30%, #fff, #ffd2ea 45%, #ff89c0 60%);
+    box-shadow: inset -3px -3px 8px rgba(255, 46, 136, .35);
+    border-radius:3px;
+  }
+  .float-heart::after{
+    content:"";
+    position:absolute; left:50%; top:50%;
+    width:16px; height:16px;
+    transform: translate(calc(-50% - 8px), calc(-50%)) rotate(45deg);
+    background: radial-gradient(circle at 30% 30%, #fff, #ffd2ea 45%, #ff89c0 60%);
+    border-radius:50%;
+    filter: brightness(1.05);
+  }
+  @keyframes floatUp{
+    0%{ transform: translate3d(var(--x,0), 100vh, var(--z,0)) rotate(0deg) scale(var(--s,1)); opacity: .0; }
+    10%{ opacity:.8; }
+    100%{ transform: translate3d(var(--x,0), -20vh, var(--z,0)) rotate(360deg) scale(var(--s,1)); opacity: 0; }
+  }
+
+  /* Button */
+  .btns{
+    display:flex; gap:10px; margin: 14px 10px 4px; transform: translateZ(22px);
+  }
+  .btn{
+    appearance:none; border:none; cursor:pointer;
+    padding:12px 16px; border-radius:14px; font-weight:700;
+    color:#1a0f3b; background: linear-gradient(90deg, #ffd6f0, #ffb2e2);
+    box-shadow: 0 10px 24px rgba(255, 126, 195, .35), inset 0 0 0 1px rgba(255,255,255,.6);
+    transition: transform .15s ease, filter .2s ease;
+  }
+  .btn:hover{ transform: translateY(-2px); filter: brightness(1.08); }
+  .btn:active{ transform: translateY(0); }
+
+  /* Footer tiny note */
+  .tiny{
+    margin: 12px 12px 0; opacity:.75; font-size:12px; transform: translateZ(10px);
+  }
+</style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="sparkle"></div>
+    <div class="ring3d" aria-hidden="true">
+      <div class="ring-inner" id="ring"></div>
+    </div>
+
+    <div class="center-wrap">
+      <div class="card" id="card">
+        <div class="title">Please calm down, my moon Nannu 💖</div>
+        <div class="subtitle">Please relax, sab theek hoga ✨</div>
+
+        <div class="lines">
+          <div class="line"><span class="badge"></span><span>I'm really sorry, mera bchaaa 🫶</span></div>
+          <div class="line"><span class="badge"></span><span>You're so cute, so pyaaru 🌙</span></div>
+          <div class="line"><span class="badge"></span><span>Deep breaths… gentle hugs incoming 💞</span></div>
+        </div>
+
+        <div class="flip-grid">
+          <div class="flip">
+            <div class="flip-inner">
+              <div class="face front">Your smile is my sunrise 🌅</div>
+              <div class="face back">Holding your hand in every storm 🌧️💗</div>
+            </div>
+          </div>
+          <div class="flip">
+            <div class="flip-inner">
+              <div class="face front">Moon Nannu = my peace 🕊️</div>
+              <div class="face back">Always on your side, forever 🤍</div>
+            </div>
+          </div>
+          <div class="flip">
+            <div class="flip-inner">
+              <div class="face front">Sab theek hoga, promise 💫</div>
+              <div class="face back">You are safe, loved & precious ✨</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button class="btn" id="hugBtn">Send warm hugs 🤗</button>
+          <button class="btn" id="moreHeartsBtn">More hearts 💗</button>
+        </div>
+
+        <div class="tiny">Tip: Tap cards to flip on mobile. Move your finger/mouse for 3D tilt.</div>
+      </div>
+    </div>
+
+    <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+  </div>
+
+<script>
+  // 3D tilt for the main card
+  const card = document.getElementById('card');
+  const scene = document.getElementById('scene');
+
+  function handleTilt(e){
+    const rect = card.getBoundingClientRect();
+    const px = (e.clientX ?? (e.touches?.[0]?.clientX ?? rect.left + rect.width/2));
+    const py = (e.clientY ?? (e.touches?.[0]?.clientY ?? rect.top + rect.height/2));
+    const x = px - rect.left;
+    const y = py - rect.top;
+    const rx = ((y/rect.height) - 0.5) * -16; // rotateX
+    const ry = ((x/rect.width) - 0.5) * 16;   // rotateY
+    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(0)`;
+  }
+  function resetTilt(){ card.style.transform = 'rotateX(0) rotateY(0)'; }
+
+  scene.addEventListener('mousemove', handleTilt);
+  scene.addEventListener('mouseleave', resetTilt);
+  scene.addEventListener('touchmove', handleTilt, {passive:true});
+  scene.addEventListener('touchend', resetTilt);
+
+  // Rotating 3D heart ring
+  const ring = document.getElementById('ring');
+  const COUNT = 14;
+  const RADIUS = 220;
+  for(let i=0;i<COUNT;i++){
+    const h = document.createElement('div');
+    h.className = 'orb-heart';
+    const angle = (360/COUNT)*i;
+    h.style.transform = `rotateY(${angle}deg) translateZ(${RADIUS}px) rotateY(${-angle}deg)`;
+    ring.appendChild(h);
+  }
+
+  // Floating hearts generator
+  const floatLayer = document.getElementById('floatLayer');
+  function spawnHeart(opts={}){
+    const el = document.createElement('div');
+    el.className = 'float-heart';
+    const startX = (opts.x ?? Math.random()*window.innerWidth);
+    const z = (Math.random()*120 - 60); // depth illusion
+    const s = (Math.random()*0.7 + 0.6);
+    const dur = (Math.random()*6 + 7);
+    const delay = (Math.random()*2);
+    el.style.left = (startX - 10) + 'px';
+    el.style.setProperty('--x', (Math.random()*40 - 20) + 'vw');
+    el.style.setProperty('--z', z + 'px');
+    el.style.setProperty('--s', s);
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = delay + 's';
+    floatLayer.appendChild(el);
+    setTimeout(()=> el.remove(), (dur+delay)*1000);
+  }
+  function burst(x,y,count=22){
+    for(let i=0;i<count;i++){
+      setTimeout(()=> spawnHeart({x}), i*35);
+    }
+  }
+
+  // Idle hearts
+  let idleTimer = setInterval(()=> spawnHeart(), 600);
+
+  // Buttons
+  document.getElementById('hugBtn').addEventListener('click', (e)=>{
+    const rect = e.currentTarget.getBoundingClientRect();
+    burst(rect.left + rect.width/2, rect.top, 38);
+  });
+  document.getElementById('moreHeartsBtn').addEventListener('click', ()=>{
+    for(let i=0;i<28;i++) setTimeout(()=> spawnHeart(), i*35);
+  });
+
+  // Click anywhere to spawn a sweet burst
+  document.addEventListener('click', (e)=>{
+    // avoid double bursts on button
+    if(e.target.closest('.btn')) return;
+    burst(e.clientX, e.clientY, 26);
+  });
+
+  // Flip tap for mobile
+  document.querySelectorAll('.flip').forEach(f=>{
+    f.addEventListener('click', ()=>{
+      f.classList.toggle('is-flipped');
+    });
+  });
+
+  // Initial entrance hearts
+  setTimeout(()=> { for(let i=0;i<18;i++) spawnHeart(); }, 400);
+
+  // Clean up on page hide
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden){ clearInterval(idleTimer); }
+    else{ idleTimer = setInterval(()=> spawnHeart(), 600); }
+  });
+</script>
+</body>
+</html>
